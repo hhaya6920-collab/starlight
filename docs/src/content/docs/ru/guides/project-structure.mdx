@@ -5,13 +5,12 @@ description: Узнайте, как организовать файлы в ва�
 
 Это руководство покажет вам, как организован проект Starlight и какую роль выполняют различные файлы в вашем проекте.
 
-Проекты Starlight, как правило, следуют той же структуре файлов и каталогов, что и другие проекты Astro.
-Подробнее смотрите в [документации по структуре проекта Astro](https://docs.astro.build/ru/core-concepts/project-structure/).
+Проекты Starlight, как правило, следуют той же структуре файлов и каталогов, что и другие проекты Astro. Подробнее смотрите в [документации по структуре проекта Astro](https://docs.astro.build/ru/basics/project-structure/).
 
 ## Файлы и папки
 
 - `astro.config.mjs` — Файл конфигурации Astro; включает интеграцию и конфигурацию Starlight.
-- `src/content/config.ts` — Файл конфигурации коллекций контента; добавляет метаданные (frontmatter) от Starlight в ваш проект.
+- `src/content.config.ts` — Файл конфигурации коллекций контента; добавляет метаданные (frontmatter) от Starlight в ваш проект.
 - `src/content/docs/` — Файлы контента. Starlight преобразует каждый файл `.md`, `.mdx` или `.mdoc` в этом каталоге в страницу на вашем сайте.
 - `src/content/i18n/` (по необходимости) — Данные перевода для поддержки [интернационализации](/ru/guides/i18n/).
 - `src/` — Другой исходный код и файлы (компоненты, стили, изображения и т. д.) для вашего проекта.
@@ -21,7 +20,7 @@ description: Узнайте, как организовать файлы в ва�
 
 Директория проекта Starlight может выглядеть так:
 
-import FileTree from '~/components/file-tree.astro';
+import { FileTree } from '@astrojs/starlight/components';
 
 <FileTree>
 
@@ -40,8 +39,7 @@ import FileTree from '~/components/file-tree.astro';
         - 01-getting-started.md
         - 02-advanced.md
       - index.mdx
-    - config.ts
-  - env.d.ts
+  - content.config.ts
 - astro.config.mjs
 - package.json
 - tsconfig.json

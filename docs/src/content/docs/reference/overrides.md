@@ -5,7 +5,7 @@ tableOfContents:
   maxHeadingLevel: 4
 ---
 
-You can override Starlight’s built-in components by providing paths to replacement components in Starlight’s [`components`](/reference/configuration#components) configuration option.
+You can override Starlight’s built-in components by providing paths to replacement components in Starlight’s [`components`](/reference/configuration/#components) configuration option.
 This page lists all components available to override and links to their default implementations on GitHub.
 
 Learn more in the [Guide to Overriding Components](/guides/overriding-components/).
@@ -50,17 +50,33 @@ BCP-47 language tag for this page’s locale, e.g. `en`, `zh-CN`, or `pt-BR`.
 
 The base path at which a language is served. `undefined` for root locale slugs.
 
+#### `siteTitle`
+
+**Type:** `string`
+
+The site title for this page’s locale.
+
+#### `siteTitleHref`
+
+**Type:** `string`
+
+The value for the site title’s `href` attribute, linking back to the homepage, e.g. `/`.
+For multilingual sites this will include the current locale, e.g. `/en/` or `/zh-cn/`.
+
 #### `slug`
 
 **Type:** `string`
 
 The slug for this page generated from the content filename.
 
+This property is deprecated and will be removed in a future version of Starlight.
+Migrate to the new Content Layer API by using [Starlight’s `docsLoader`](/manual-setup/#configure-content-collections) and use the [`id`](#id) property instead.
+
 #### `id`
 
 **Type:** `string`
 
-The unique ID for this page based on the content filename.
+The slug for this page or the unique ID for this page based on the content filename if using the [`legacy.collections`](https://docs.astro.build/en/reference/legacy-flags/#collections) flag.
 
 #### `isFallback`
 
@@ -90,7 +106,7 @@ entry: {
 }
 ```
 
-Learn more about the shape of this object in [Astro’s Collection Entry Type](https://docs.astro.build/en/reference/api-reference/#collection-entry-type) reference.
+Learn more about the shape of this object in [Astro’s Collection Entry Type](https://docs.astro.build/en/reference/modules/astro-content/#collectionentry) reference.
 
 #### `sidebar`
 
@@ -135,12 +151,6 @@ JavaScript `Date` object representing when this page was last updated if enabled
 
 `URL` object for the address where this page can be edited if enabled.
 
-#### `labels`
-
-**Type:** `Record<string, string>`
-
-An object containing UI strings localized for the current page. See the [“Translate Starlight’s UI”](/guides/i18n/#translate-starlights-ui) guide for a list of all the available keys.
-
 ---
 
 ## Components
@@ -158,7 +168,7 @@ Component rendered inside each page’s `<head>`.
 Includes important tags including `<title>`, and `<meta charset="utf-8">`.
 
 Override this component as a last resort.
-Prefer the [`head`](/reference/configuration#head) option Starlight config if possible.
+Prefer the [`head`](/reference/configuration/#head) option Starlight config if possible.
 
 #### `ThemeProvider`
 
@@ -188,7 +198,8 @@ When possible, prefer overriding a lower-level component.
 
 #### `PageFrame`
 
-**Default component:** [`PageFrame.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/PageFrame.astro)
+**Default component:** [`PageFrame.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/PageFrame.astro)  
+**Named slots:** `header`, `sidebar`
 
 Layout component wrapped around most of the page content.
 The default implementation sets up the header–sidebar–main layout and includes `header` and `sidebar` named slots along with a default slot for the main content.
@@ -202,7 +213,8 @@ Component rendered inside [`<PageFrame>`](#pageframe) that is responsible for to
 
 #### `TwoColumnContent`
 
-**Default component:** [`TwoColumnContent.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/TwoColumnContent.astro)
+**Default component:** [`TwoColumnContent.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/TwoColumnContent.astro)  
+**Named slot:** `right-sidebar`
 
 Layout component wrapped around the main content column and right sidebar (table of contents).
 The default implementation handles the switch between a single-column, small-viewport layout and a two-column, larger-viewport layout.
@@ -218,7 +230,7 @@ These components render Starlight’s top navigation bar.
 **Default component:** [`Header.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/Header.astro)
 
 Header component displayed at the top of every page.
-The default implementation displays [`<SiteTitle />`](#sitetitle), [`<Search />`](#search), [`<SocialIcons />`](#socialicons), [`<ThemeSelect />`](#themeselect), and [`<LanguageSelect />`](#languageselect).
+The default implementation displays [`<SiteTitle />`](#sitetitle-1), [`<Search />`](#search), [`<SocialIcons />`](#socialicons), [`<ThemeSelect />`](#themeselect), and [`<LanguageSelect />`](#languageselect).
 
 #### `SiteTitle`
 
@@ -243,7 +255,7 @@ This allows you to add UI for alternative search providers when disabling Pagefi
 **Default component:** [`SocialIcons.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/SocialIcons.astro)
 
 Component rendered in the site header including social icon links.
-The default implementation uses the [`social`](/reference/configuration#social) option in Starlight config to render icons and links.
+The default implementation uses the [`social`](/reference/configuration/#social) option in Starlight config to render icons and links.
 
 #### `ThemeSelect`
 
@@ -316,7 +328,7 @@ These components are rendered in the main column of page content.
 **Default component:** [`Banner.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/Banner.astro)
 
 Banner component rendered at the top of each page.
-The default implementation uses the page’s [`banner`](/reference/frontmatter#banner) frontmatter value to decide whether or not to render.
+The default implementation uses the page’s [`banner`](/reference/frontmatter/#banner) frontmatter value to decide whether or not to render.
 
 #### `ContentPanel`
 
@@ -332,6 +344,12 @@ Component containing the `<h1>` element for the current page.
 
 Implementations should ensure they set `id="_top"` on the `<h1>` element as in the default implementation.
 
+#### `DraftContentNotice`
+
+**Default component:** [`DraftContentNotice.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/DraftContentNotice.astro)
+
+Notice displayed to users during development when the current page is marked as a draft.
+
 #### `FallbackContentNotice`
 
 **Default component:** [`FallbackContentNotice.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/FallbackContentNotice.astro)
@@ -343,7 +361,7 @@ Only used on multilingual sites.
 
 **Default component:** [`Hero.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/Hero.astro)
 
-Component rendered at the top of the page when [`hero`](/reference/frontmatter#hero) is set in frontmatter.
+Component rendered at the top of the page when [`hero`](/reference/frontmatter/#hero) is set in frontmatter.
 The default implementation shows a large title, tagline, and call-to-action links alongside an optional image.
 
 #### `MarkdownContent`

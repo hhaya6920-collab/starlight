@@ -27,6 +27,7 @@ interface StarlightPlugin {
       command: 'dev' | 'build' | 'preview';
       isRestart: boolean;
       logger: AstroIntegrationLogger;
+      injectTranslations: (Record<string, Record<string, string>>) => void;
     }) => void | Promise<void>;
   };
 }
@@ -53,14 +54,14 @@ Ce hook est appelé avec les options suivantes :
 
 **Type :** `StarlightUserConfig`
 
-Une copie en lecture seule de la [configuration de Starlight](/fr/reference/configuration) fournie par l'utilisateur.
+Une copie en lecture seule de la [configuration de Starlight](/fr/reference/configuration/) fournie par l'utilisateur.
 Cette configuration peut avoir été mise à jour par d'autres modules d'extension configurés avant celui en cours.
 
 #### `updateConfig`
 
 **Type :** `(newConfig: StarlightUserConfig) => void`
 
-Une fonction de rappel pour mettre à jour la [configuration de Starlight](/fr/reference/configuration) fournie par l'utilisateur.
+Une fonction de rappel pour mettre à jour la [configuration de Starlight](/fr/reference/configuration/) fournie par l'utilisateur.
 Spécifiez les clés de configuration de niveau racine que vous souhaitez remplacer.
 Pour mettre à jour des valeurs de configuration imbriquées, vous devez fournir l'objet imbriqué entier.
 
@@ -99,7 +100,7 @@ import react from '@astrojs/react';
 export default {
   name: 'plugin-utilisant-react',
   hooks: {
-    plugin({ addIntegration, astroConfig }) {
+    setup({ addIntegration, astroConfig }) {
       const isReactLoaded = astroConfig.integrations.find(
         ({ name }) => name === '@astrojs/react'
       );
@@ -148,7 +149,7 @@ Tous les messages seront préfixés par le nom du module d'extension.
 export default {
   name: 'plugin-long-processus',
   hooks: {
-    plugin({ logger }) {
+    setup({ logger }) {
       logger.info("Démarrage d'un long processus…");
       // Un long processus…
     },
@@ -160,4 +161,72 @@ L'exemple ci-dessus affichera un message qui inclut le message d'information fou
 
 ```plaintext frame="terminal"
 [plugin-long-processus] Démarrage d'un long processus…
+```
+
+#### `injectTranslations`
+
+**Type :** `(translations: Record<string, Record<string, string>>) => void`
+
+Une fonction de rappel pour ajouter ou mettre à jour des chaînes de traduction utilisées dans les [API de localisation](/fr/guides/i18n/#utiliser-les-traductions-de-linterface-utilisateur) de Starlight.
+
+Dans l'exemple suivant, un module d'extension injecte des traductions pour une chaîne d'interface utilisateur personnalisée nommée `myPlugin.doThing` pour les locales `en` et `fr` :
+
+```ts {6-13} /(injectTranslations)[^(]/
+// module-extension.ts
+export default {
+  name: 'plugin-avec-traductions',
+  hooks: {
+    setup({ injectTranslations }) {
+      injectTranslations({
+        en: {
+          'myPlugin.doThing': 'Do the thing',
+        },
+        fr: {
+          'myPlugin.doThing': 'Faire le truc',
+        },
+      });
+    },
+  },
+};
+```
+
+Pour utiliser les traductions injectées dans l'interface utilisateur de votre module d'extension, suivez le [guide « Utiliser les traductions de l'interface utilisateur »](/fr/guides/i18n/#utiliser-les-traductions-de-linterface-utilisateur).
+
+Le typage des chaînes de traduction injectées pour un module d'extension est généré automatiquement dans le projet d'un utilisateur, mais n'est pas encore disponible lors du développement dans le code source de votre module d'extension.
+Pour typer l'objet `locals.t` dans le contexte de votre module d'extension, déclarez les espaces de noms globaux suivants dans un fichier de déclaration TypeScript :
+
+```ts
+// env.d.ts
+declare namespace App {
+  type StarlightLocals = import('@astrojs/starlight').StarlightLocals;
+  // Definit l'objet `locals.t` dans le contexte d'un module d'extension.
+  interface Locals extends StarlightLocals {}
+}
+
+declare namespace StarlightApp {
+  // Définit les traductions supplémentaires du module d'extension dans l'interface `I18n`.
+  interface I18n {
+    'myPlugin.doThing': string;
+  }
+}
+```
+
+Vous pouvez également inférer le typage de l'interface `StarlightApp.I18n` à partir d'un fichier source si vous avez un objet contenant vos traductions.
+
+Par exemple, étant donné le fichier source suivant :
+
+```ts title="traductions.ts"
+export const UIStrings = {
+  en: { 'myPlugin.doThing': 'Do the thing' },
+  fr: { 'myPlugin.doThing': 'Faire le truc' },
+};
+```
+
+La déclaration suivante inférerait le typage à partir des clés anglaises dans le fichier source :
+
+```ts title="env.d.ts"
+declare namespace StarlightApp {
+  type UIStrings = typeof import('./traductions').UIStrings.en;
+  interface I18n extends UIStrings {}
+}
 ```

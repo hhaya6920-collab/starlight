@@ -1,7 +1,8 @@
-import type { AstroIntegration } from 'astro';
+import type { AstroIntegration, HookParameters } from 'astro';
 import { z } from 'astro/zod';
 import { StarlightConfigSchema, type StarlightUserConfig } from '../utils/user-config';
-import { errorMap } from '../utils/error-map';
+import { parseWithFriendlyErrors } from '../utils/error-map';
+import type { UserI18nSchema } from './translations';
 
 /**
  * Runs Starlight plugins in the order that they are configured after validating the user-provided
@@ -15,31 +16,29 @@ export async function runPlugins(
 ) {
 	// Validate the user-provided configuration.
 	let userConfig = starlightUserConfig;
-	let starlightConfig = StarlightConfigSchema.safeParse(userConfig, { errorMap });
 
-	if (!starlightConfig.success) {
-		throwValidationError(starlightConfig.error, 'Invalid config passed to starlight integration');
-	}
+	let starlightConfig = parseWithFriendlyErrors(
+		StarlightConfigSchema,
+		userConfig,
+		'Invalid config passed to starlight integration'
+	);
 
 	// Validate the user-provided plugins configuration.
-	const pluginsConfig = starlightPluginsConfigSchema.safeParse(pluginsUserConfig, {
-		errorMap,
-	});
-
-	if (!pluginsConfig.success) {
-		throwValidationError(
-			pluginsConfig.error,
-			'Invalid plugins config passed to starlight integration'
-		);
-	}
+	const pluginsConfig = parseWithFriendlyErrors(
+		starlightPluginsConfigSchema,
+		pluginsUserConfig,
+		'Invalid plugins config passed to starlight integration'
+	);
 
 	// A list of Astro integrations added by the various plugins.
 	const integrations: AstroIntegration[] = [];
+	// A list of translations injected by the various plugins keyed by locale.
+	const pluginTranslations: PluginTranslations = {};
 
 	for (const {
 		name,
 		hooks: { setup },
-	} of pluginsConfig.data) {
+	} of pluginsConfig) {
 		await setup({
 			config: pluginsUserConfig ? { ...userConfig, plugins: pluginsUserConfig } : userConfig,
 			updateConfig(newConfig) {
@@ -52,14 +51,11 @@ export async function runPlugins(
 
 				// If the plugin is updating the user config, re-validate it.
 				const mergedUserConfig = { ...userConfig, ...newConfig };
-				const mergedConfig = StarlightConfigSchema.safeParse(mergedUserConfig, { errorMap });
-
-				if (!mergedConfig.success) {
-					throwValidationError(
-						mergedConfig.error,
-						`Invalid config update provided by the '${name}' plugin`
-					);
-				}
+				const mergedConfig = parseWithFriendlyErrors(
+					StarlightConfigSchema,
+					mergedUserConfig,
+					`Invalid config update provided by the '${name}' plugin`
+				);
 
 				// If the updated config is valid, keep track of both the user config and parsed config.
 				userConfig = mergedUserConfig;
@@ -76,14 +72,44 @@ export async function runPlugins(
 			command: context.command,
 			isRestart: context.isRestart,
 			logger: context.logger.fork(name),
+			injectTranslations(translations) {
+				// Merge the translations injected by the plugin.
+				for (const [locale, localeTranslations] of Object.entries(translations)) {
+					pluginTranslations[locale] ??= {};
+					Object.assign(pluginTranslations[locale]!, localeTranslations);
+				}
+			},
 		});
 	}
 
-	return { integrations, starlightConfig: starlightConfig.data };
+	return { integrations, starlightConfig, pluginTranslations };
 }
 
-function throwValidationError(error: z.ZodError, message: string): never {
-	throw new Error(`${message}\n${error.issues.map((i) => i.message).join('\n')}`);
+export function injectPluginTranslationsTypes(
+	translations: PluginTranslations,
+	injectTypes: HookParameters<'astro:config:done'>['injectTypes']
+) {
+	const allKeys = new Set<string>();
+
+	for (const localeTranslations of Object.values(translations)) {
+		for (const key of Object.keys(localeTranslations)) {
+			allKeys.add(key);
+		}
+	}
+
+	// If there are no translations to inject, we don't need to generate any types or cleanup
+	// previous ones as they will not be referenced anymore.
+	if (allKeys.size === 0) return;
+
+	injectTypes({
+		filename: 'i18n-plugins.d.ts',
+		content: `declare namespace StarlightApp {
+	type PluginUIStringKeys = {
+		${[...allKeys].map((key) => `'${key}': string;`).join('\n\t\t')}
+	};
+	interface I18n extends PluginUIStringKeys {}
+}`,
+	});
 }
 
 // https://github.com/withastro/astro/blob/910eb00fe0b70ca80bd09520ae100e8c78b675b5/packages/astro/src/core/config/schema.ts#L113
@@ -194,6 +220,32 @@ const starlightPluginSchema = baseStarlightPluginSchema.extend({
 					 * @see https://docs.astro.build/en/reference/integrations-reference/#astrointegrationlogger
 					 */
 					logger: z.any() as z.Schema<StarlightPluginContext['logger']>,
+					/**
+					 * A callback function to add or update translations strings.
+					 *
+					 * @see https://starlight.astro.build/guides/i18n/#extend-translation-schema
+					 *
+					 * @example
+					 * {
+					 * 	name: 'My Starlight Plugin',
+					 * 	hooks: {
+					 * 		setup({ injectTranslations }) {
+					 * 			injectTranslations({
+					 * 				en: {
+					 * 					'myPlugin.doThing': 'Do the thing',
+					 * 				},
+					 * 				fr: {
+					 * 					'myPlugin.doThing': 'Faire le truc',
+					 * 				},
+					 * 			});
+					 * 		}
+					 * 	}
+					 * }
+					 */
+					injectTranslations: z.function(
+						z.tuple([z.record(z.string(), z.record(z.string(), z.string()))]),
+						z.void()
+					),
 				}),
 			]),
 			z.union([z.void(), z.promise(z.void())])
@@ -224,3 +276,5 @@ export type StarlightPluginContext = Pick<
 	Parameters<NonNullable<AstroIntegration['hooks']['astro:config:setup']>>[0],
 	'command' | 'config' | 'isRestart' | 'logger'
 >;
+
+export type PluginTranslations = Record<string, UserI18nSchema & Record<string, string>>;

@@ -3,15 +3,17 @@ title: Интернационализация (i18n)
 description: Узнайте, как настроить ваш сайт на Starlight для поддержки нескольких языков.
 ---
 
-import FileTree from '~/components/file-tree.astro';
+import { FileTree, Steps } from '@astrojs/starlight/components';
 
-Starlight предоставляет встроенную поддержку для многоязычных сайтов, включая маршрутизацию, резервной контен и полную поддержку языков RTL.
+Starlight обеспечивает встроенную поддержку многоязычных сайтов, включая маршрутизацию, резервный контент и полную поддержку языков с письмом справа налево (RTL).
 
-## Настройте i18n
+## Настройка i18n
 
-1. Сообщите Starlight о поддерживаемых вами языках, передав [`locales`](/ru/reference/configuration/#locales) и [`defaultLocale`](/ru/reference/configuration/#defaultlocale) в интеграцию Starlight:
+<Steps>
 
-   ```js
+1. Сообщите Starlight о поддерживаемых вами языках, передав свойства [`locales`](/ru/reference/configuration/#locales) и [`defaultLocale`](/ru/reference/configuration/#defaultlocale) в интеграцию Starlight:
+
+   ```js {9-26}
    // astro.config.mjs
    import { defineConfig } from 'astro/config';
    import starlight from '@astrojs/starlight';
@@ -19,23 +21,23 @@ Starlight предоставляет встроенную поддержку д�
    export default defineConfig({
    	integrations: [
    		starlight({
-   			title: 'My Docs',
-   			// Установите английский как язык по умолчанию для этого сайта.
-   			defaultLocale: 'en',
+   			title: 'Моя документация',
+   			// Устанавливаем «Русский» как язык по умолчанию для этого сайта
+   			defaultLocale: 'ru',
    			locales: {
    				// Документация на английском в `src/content/docs/en/`
    				en: {
    					label: 'English',
    				},
-   				// Документация на упрощенном китайском в `src/content/docs/zh-cn/`.
+   				// Документация на китайском в `src/content/docs/zh-cn/`
    				'zh-cn': {
    					label: '简体中文',
    					lang: 'zh-CN',
    				},
-   				// Документация на арабском `src/content/docs/ar/`
-   				ar: {
-   					label: 'العربية',
-   					dir: 'rtl',
+   				// Документация на русском в `src/content/docs/ru/`
+   				ru: {
+   					label: 'Русский',
+   					lang: 'ru',
    				},
    			},
    		}),
@@ -53,25 +55,27 @@ Starlight предоставляет встроенную поддержку д�
    - src/
      - content/
        - docs/
-         - ar/
          - en/
+         - ru/
          - zh-cn/
 
    </FileTree>
 
-3. Теперь вы можете добавлять контент в ваши языковые каталоги. Используйте одно и то же имя файла, чтобы связать страницы на разных языках и использовать все функции i18n Starlight, включая резервной контент, уведомления о переводах и многое другое.
+3. Теперь вы можете добавлять контент в свои языковые каталоги. Используйте одно и то же имя файла для связывания страниц на разных языках и воспользуйтесь полным набором функций i18n Starlight, включая резервный контент, уведомления о переводе и многое другое.
 
-   Например, создайте `ar/index.md` и `en/index.md` для отображения главной страницы на арабском и английском языках.
+   Например, создайте `ru/index.md` и `en/index.md` для отображения главной страницы на русском и английском языках.
+
+</Steps>
+
+Для более продвинутых сценариев использования i18n Starlight также поддерживает настройку интернационализации с помощью [опции `i18n` Astro](https://docs.astro.build/ru/guides/internationalization/#%D0%BD%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0-i18n-%D0%BC%D0%B0%D1%80%D1%88%D1%80%D1%83%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B8).
 
 ### Использование корневой локали
 
-Вы можете использовать "корневую" локаль для отображения языка без префикса i18n в его пути.
-Например, если английский является вашей корневой локалью, путь к английской странице будет выглядеть как `/about` вместо `/en/about`.
+Вы можете использовать «корневую» локаль для отображения языка без префикса i18n в его пути. Например, если русский является вашей корневой локалью, путь к странице на русском языке будет выглядеть как `/about` вместо `/ru/about`.
 
-Чтобы установить корневую локаль, используйте ключ `root` в вашей конфигурации `locales`.
-Если корневая локаль также является локалью по умолчанию для вашего контента, удалите `defaultLocale` или установите его значение как `'root'`.
+Чтобы установить корневую локаль, используйте ключ `root` в вашей конфигурации `locales`. Если корневая локаль также является локалью по умолчанию для вашего контента, удалите `defaultLocale` или установите его значение как `'root'`.
 
-```js
+```js {9,11-14}
 // astro.config.mjs
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
@@ -83,12 +87,12 @@ export default defineConfig({
 			defaultLocale: 'root', // опционально
 			locales: {
 				root: {
-					label: 'English',
-					lang: 'en', // lang обязателен для корневых локалей.
+					label: 'Русский',
+					lang: 'ru', // параметр lang обязателен для корневых локалей
 				},
-				'zh-cn': {
-					label: '简体中文',
-					lang: 'zh-CN',
+				en: {
+					label: 'English',
+					lang: 'en',
 				},
 			},
 		}),
@@ -96,8 +100,7 @@ export default defineConfig({
 });
 ```
 
-Когда вы используете `root` локаль, сохраняйте страницы для этого языка непосредственно в `src/content/docs/`,
-а не в выделенной папке для языка. Например, вот файлы главной страницы для английского и китайского языков, используя приведенную выше конфигурацию:
+При использовании локали `root` храните страницы для этого языка непосредственно в `src/content/docs/`, а не в отдельной языковой папке. Например, вот файлы домашней страницы для английского и русского языков при использовании приведённой выше конфигурации:
 
 <FileTree>
 
@@ -105,16 +108,16 @@ export default defineConfig({
   - content/
     - docs/
       - **index.md**
-      - zh-cn/
+      - en/
         - **index.md**
 
 </FileTree>
 
 #### Одноязычные сайты
 
-По умолчанию, Starlight является одноязычным (английским) сайтом. Чтобы создать сайт на другом языке, укажите его как `root` в вашей конфигурации `locales`:
+По умолчанию, Starlight является одноязычным сайтом, с английским языком. Чтобы создать сайт на другом языке, укажите его как `root` в вашей конфигурации `locales`:
 
-```js
+```diff lang="js" {10-13}
 // astro.config.mjs
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
@@ -125,8 +128,8 @@ export default defineConfig({
 			title: 'Моя документация',
 			locales: {
 				root: {
-					label: '简体中文',
-					lang: 'zh-CN',
+					label: 'Русский',
+					lang: 'ru',
 				},
 			},
 		}),
@@ -138,42 +141,69 @@ export default defineConfig({
 
 ## Резервный контент
 
-Starlight предполагает, что вы создадите эквивалентные страницы на всех поддерживаемых языках.
-Например, если у вас есть файл `en/about.md`, создайте файл `about.md` для каждого другого языка, который вы поддерживаете.
-Это позволяет Starlight предоставлять автоматически резервный контент для страниц, которые еще не были переведены.
+Starlight предполагает, что вы создадите эквивалентные страницы на всех поддерживаемых языках. Например, если у вас есть файл `en/about.md`, создайте файл `about.md` для каждого другого языка, который вы поддерживаете. Это позволяет Starlight предоставлять автоматически резервный контент для страниц, которые ещё не были переведены.
 
-Если перевод для языка еще не доступен, Starlight покажет читателям контент этой страницы на языке по умолчанию (установлен через `defaultLocale`).
-Например, если вы еще не создали французскую версию вашей страницы "О нас" и вашим языком по умолчанию является английский,
-посетители `/fr/about` увидят английский контент из `/en/about` с уведомлением о том, что эта страница еще не была переведена.
-Это помогает вам добавлять контент на вашем языке по умолчанию и постепенно переводить его, когда у ваших переводчиков есть время.
+Если перевод для языка ещё не доступен, Starlight покажет читателям контент этой страницы на языке по умолчанию (установленном через `defaultLocale`). Например, если вы ещё не создали французскую версию вашей страницы «О нас» и вашим языком по умолчанию является английский, посетители `/fr/about` увидят английский контент из `/en/about` с уведомлением о том, что эта страница ещё не была переведена. Это помогает вам добавлять контент на вашем языке по умолчанию и постепенно переводить его, когда у ваших переводчиков есть время.
 
-## Перевод UI Starlight
+## Перевод заголовка сайта
 
-Кроме размещения переведенных файлов с контентом, Starlight позволяет вам переводить текст UI (например, заголовок "На этой странице" в оглавлении),
-чтобы ваши читатели могли полностью погрузиться в ваш сайт на выбранном языке.
+По умолчанию Starlight использует одно и то же название сайта для всех языков.
+Если вам нужно настроить заголовок для каждой локали, вы можете передать объект [`title`](/ru/reference/configuration/#title-обязателен) в опциях Starlight:
 
-Переводы строк пользовательского интерфейса на английский, чешский, французский, немецкий, итальянский, японский,
-португальский, голландский, датский, испанский, турецкий, арабский, норвежский, фарси, иврит, упрощенный китайский,
-корейский, индонезийский, русский, шведский, украинский и вьетнамский языки предоставляются "из коробки",
-и мы приветствуем [вклад в добавление языков по умолчанию](https://github.com/withastro/starlight/blob/main/CONTRIBUTING.md).
+```diff lang="js"
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
 
-Вы можете добавить переводы для дополнительных языков, которые вы поддерживаете — или переопределить наши стандартные текст — через коллекцию данных `i18n`.
+export default defineConfig({
+  integrations: [
+    starlight({
+-     title: 'Моя документация',
++     title: {
++       ru: "Моя документация",
++       'zh-CN': '我的文档',
++     },
+      defaultLocale: 'ru',
+      locales: {
+        ru: { label: 'Русский' },
+        'zh-cn': { label: '简体中文', lang: 'zh-CN' },
+      },
+    }),
+  ],
+});
+```
 
-1. Сконфигурируйте коллекцию данных `i18n` в `src/content/config.ts`, если она еще не настроена:
+## Перевод интерфейса Starlight
 
-   ```js
-   // src/content/config.ts
-   import { defineCollection } from 'astro:content';
+import LanguagesList from '~/components/languages-list.astro';
+import UIStringsList from '~/components/ui-strings-list.astro';
+
+Кроме размещения переведённых файлов с контентом, Starlight позволяет вам переводить текст интерфейсе (например, заголовок «На этой странице» в оглавлении), чтобы ваши читатели могли полностью погрузиться в ваш сайт на выбранном языке.
+
+<LanguagesList startsSentence /> — все переведённые строки пользовательского
+интерфейса на указанных языках предоставляются «из коробки», и мы приветствуем
+[вклад в добавление дополнительных языков по
+умолчанию](https://github.com/withastro/starlight/blob/main/CONTRIBUTING.md).
+
+Вы можете добавить переводы для дополнительных языков, которые вы поддерживаете — или переопределить наши стандартные тексты — через коллекцию данных `i18n`.
+
+<Steps>
+
+1. Сконфигурируйте коллекцию данных `i18n` в `src/content.config.ts`, если она ещё не настроена:
+
+   ```diff lang="js" ins=/, (i18nLoader|i18nSchema)/
+   // src/content.config.ts
+   import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
    import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 
    export const collections = {
-   	docs: defineCollection({ schema: docsSchema() }),
-   	i18n: defineCollection({ type: 'data', schema: i18nSchema() }),
+    docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
+   +  i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema() }),
    };
    ```
 
-2. Создайте файл JSON в `src/content/i18n/` для каждой дополнительной локали, для которой вы хотите добавить текста перевода UI.
-   Например, так можно добавить файлы перевода для арабского и упрощенного китайского:
+2. Создайте файл JSON в `src/content/i18n/` для каждой дополнительной локали, для которой вы хотите добавить строки перевода интерфейса.
+   Например, так можно добавить файлы перевода для арабского и русского:
 
    <FileTree>
 
@@ -181,44 +211,28 @@ Starlight предполагает, что вы создадите эквива�
      - content/
        - i18n/
          - ar.json
-         - zh-CN.json
+         - ru.json
 
    </FileTree>
 
-3. Добавьте переводы для ключей, которые вы хотите перевести, в файлы JSON. Переводите только значения, оставляя ключи на английском языке (например, `"search.label": "Buscar"`).
+3. Добавьте переводы для ключей, которые вы хотите перевести, в файлы JSON. Переводите только значения, оставляя ключи на английском языке (например, `"search.label": "Поиск"`).
 
    Это английские значения по умолчанию для существующих строк, с которыми поставляется Starlight:
 
+   <UIStringsList />
+
+   Блоки кода Starlight основаны на библиотеке [Expressive Code](https://github.com/expressive-code/expressive-code).
+   Вы можете установить переводы для строк пользовательского интерфейса в том же файле JSON, используя ключи `expressiveCode`:
+
    ```json
    {
-   	"skipLink.label": "Skip to content",
-   	"search.label": "Search",
-   	"search.shortcutLabel": "(Press / to Search)",
-   	"search.cancelLabel": "Cancel",
-   	"search.devWarning": "Search is only available in production builds. \nTry building and previewing the site to test it out locally.",
-   	"themeSelect.accessibleLabel": "Select theme",
-   	"themeSelect.dark": "Dark",
-   	"themeSelect.light": "Light",
-   	"themeSelect.auto": "Auto",
-   	"languageSelect.accessibleLabel": "Select language",
-   	"menuButton.accessibleLabel": "Menu",
-   	"sidebarNav.accessibleLabel": "Main",
-   	"tableOfContents.onThisPage": "On this page",
-   	"tableOfContents.overview": "Overview",
-   	"i18n.untranslatedContent": "This content is not available in your language yet.",
-   	"page.editLink": "Edit page",
-   	"page.lastUpdated": "Last updated:",
-   	"page.previousLink": "Previous",
-   	"page.nextLink": "Next",
-   	"404.text": "Page not found. Check the URL or try using the search bar.",
-   	"aside.note": "Note",
-   	"aside.tip": "Tip",
-   	"aside.caution": "Caution",
-   	"aside.danger": "Danger"
+   	"expressiveCode.copyButtonCopied": "Copied!",
+   	"expressiveCode.copyButtonTooltip": "Copy to clipboard",
+   	"expressiveCode.terminalWindowFallbackTitle": "Terminal window"
    }
    ```
 
-   Модальное окно поиска в Starlight работает на библиотеке [Pagefind](https://pagefind.app/).
+   Модальное окно поиска в Starlight работает с помощью библиотеки [Pagefind](https://pagefind.app/).
    Вы можете установить переводы для пользовательского интерфейса Pagefind в том же JSON-файле, используя ключи `pagefind`:
 
    ```json
@@ -235,3 +249,158 @@ Starlight предполагает, что вы создадите эквива�
    	"pagefind.searching": "Searching for [SEARCH_TERM]..."
    }
    ```
+
+</Steps>
+
+### Расширение схемы перевода
+
+Добавьте пользовательские ключи в словари переводов вашего сайта, установив `extend` в опциях `i18nSchema()`.
+В следующем примере к ключам по умолчанию добавляется новый необязательный ключ `custom.label`:
+
+```diff lang="js"
+// src/content.config.ts
+import { defineCollection, z } from 'astro:content';
+import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
+import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
+
+export const collections = {
+	docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
+	i18n: defineCollection({
+		loader: i18nLoader(),
+		schema: i18nSchema({
++			extend: z.object({
++				'custom.label': z.string().optional(),
++			}),
+		}),
+	}),
+};
+```
+
+Дополнительную информацию о схемах коллекции контента см. в разделе [Определение схемы коллекции](https://docs.astro.build/ru/guides/content-collections/#%D0%BE%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5-%D1%81%D1%85%D0%B5%D0%BC%D1%8B-%D0%BA%D0%BE%D0%BB%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D0%B8) в документации Astro.
+
+## Использование переводов пользовательского интерфейса
+
+Вы можете получить доступ к [встроенным строкам пользовательского интерфейса](/ru/guides/i18n/#перевод-интерфейса-starlight) Starlight, а также к [пользовательским](/ru/guides/i18n/#расширение-схемы-перевода) и [предоставляемым плагинами](/ru/reference/plugins/#injecttranslations) строкам пользовательского интерфейса через единый API на базе [i18next](https://www.i18next.com/).
+Это включает поддержку таких функций, как [интерполяция](https://www.i18next.com/translation-function/interpolation) и [плюрализация](https://www.i18next.com/translation-function/plurals).
+
+В компонентах Astro этот API доступен как часть [глобального объекта `Astro`](https://docs.astro.build/ru/reference/api-reference/#astrolocals) в виде `Astro.locals.t`:
+
+```astro title="example.astro"
+<p dir={Astro.locals.t.dir()}>
+	{Astro.locals.t('404.text')}
+</p>
+```
+
+Вы также можете использовать API в [эндпойнтах](https://docs.astro.build/ru/guides/endpoints/), где объект `locals` доступен как часть контекста [эндпойнта](https://docs.astro.build/ru/reference/api-reference/#contextlocals):
+
+```ts title="src/pages/404.ts"
+export const GET = (context) => {
+	return new Response(context.locals.t('404.text'));
+};
+```
+
+### Рендеринг строки пользовательского интерфейса
+
+Отрисовка строк пользовательского интерфейса с помощью функции `locals.t()`.
+Это экземпляр функции i18next `t()`, которая принимает в качестве первого аргумента строку-ключ UI и возвращает соответствующий перевод для текущего языка.
+
+Например, задан файл пользовательского перевода со следующим содержанием:
+
+```json title="src/content/i18n/ru.json"
+{
+	"link.astro": "Документация Astro",
+	"link.astro.custom": "Документация Astro о {{feature}}"
+}
+```
+
+Первую строку пользовательского интерфейса можно отобразить, передав `'link.astro'` в функцию `t()`:
+
+```astro {3}
+<!-- src/components/Example.astro -->
+<a href="https://docs.astro.build/">
+	{Astro.locals.t('link.astro')}
+</a>
+<!-- Отрисовывает: <a href="...">Документация Astro</a> -->
+```
+
+Вторая строка пользовательского интерфейса использует [синтаксис интерполяции](https://www.i18next.com/translation-function/interpolation) i18next для размещения `{{feature}}`.
+Значение для `feature` должно быть задано в объекте options, передаваемом в качестве второго аргумента в `t()`:
+
+```astro {3}
+<!-- src/components/Example.astro -->
+<a href="https://docs.astro.build/ru/guides/astro-db/">
+	{Astro.locals.t('link.astro.custom', { feature: 'Astro DB' })}
+</a>
+<!-- Отрисовывает: <a href="...">Документация Astro о Astro DB</a> -->
+```
+
+Подробнее о том, как использовать функцию `t()` для интерполяции, форматирования и т. д., см. в [документации i18next](https://www.i18next.com/overview/api#t).
+
+### Расширенные API
+
+#### `t.all()`
+
+Функция `locals.t.all()` возвращает объект, содержащий все строки пользовательского интерфейса, доступные для текущей локали.
+
+```astro
+---
+// src/components/Example.astro
+const allStrings = Astro.locals.t.all();
+//    ^
+//    {
+//      "skipLink.label": "Перейти к содержанию",
+//      "search.label": "Поиск",
+//      …
+//    }
+---
+```
+
+#### `t.exists()`
+
+Чтобы проверить, существует ли ключ перевода для локали, используйте функцию `locals.t.exists()` с ключом перевода в качестве первого аргумента.
+Передайте необязательный второй аргумент, если вам нужно переопределить текущую локаль.
+
+```astro
+---
+// src/components/Example.astro
+const keyExistsInCurrentLocale = Astro.locals.t.exists('a.key');
+//    ^ true
+const keyExistsInFrench = Astro.locals.t.exists('another.key', { lng: 'fr' });
+//    ^ false
+---
+```
+
+Дополнительную информацию см. в статье [`exists()` в документации i18next](https://www.i18next.com/overview/api#exists).
+
+#### `t.dir()`
+
+Функция `locals.t.dir()` возвращает направление текста текущей или определённой локали.
+
+```astro
+---
+// src/components/Example.astro
+const currentDirection = Astro.locals.t.dir();
+//    ^
+//    'ltr'
+const arabicDirection = Astro.locals.t.dir('ar');
+//    ^
+//    'rtl'
+---
+```
+
+Дополнительную информацию см. в статье [`dir()` в документации i18next](https://www.i18next.com/overview/api#dir).
+
+## Доступ к текущей локали
+
+Вы можете использовать [`Astro.currentLocale`](https://docs.astro.build/ru/reference/api-reference/#astrocurrentlocale) для получения текущей локали в компонентах `.astro`.
+
+Следующий пример считывает текущую локаль и использует её с помощью хелпера [`getRelativeLocaleUrl()`](https://docs.astro.build/ru/reference/modules/astro-i18n/#getrelativelocaleurl) для генерации ссылки на страницу «О сайте» на текущем языке:
+
+```astro
+---
+// src/components/AboutLink.astro
+import { getRelativeLocaleUrl } from 'astro:i18n';
+---
+
+<a href={getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'about')}>О сайте</a>
+```

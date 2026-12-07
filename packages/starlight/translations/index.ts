@@ -2,6 +2,7 @@ import { builtinI18nSchema } from '../schemas/i18n';
 import cs from './cs.json';
 import en from './en.json';
 import es from './es.json';
+import ca from './ca.json';
 import de from './de.json';
 import ja from './ja.json';
 import pt from './pt.json';
@@ -24,6 +25,9 @@ import ru from './ru.json';
 import vi from './vi.json';
 import uk from './uk.json';
 import hi from './hi.json';
+import zhTW from './zh-TW.json';
+import pl from './pl.json';
+import sk from './sk.json';
 
 const { parse } = builtinI18nSchema();
 
@@ -32,6 +36,7 @@ export default Object.fromEntries(
 		cs,
 		en,
 		es,
+		ca,
 		de,
 		ja,
 		pt,
@@ -54,5 +59,8 @@ export default Object.fromEntries(
 		vi,
 		uk,
 		hi,
+		'zh-TW': zhTW,
+		pl,
+		sk,
 	}).map(([key, dict]) => [key, parse(dict)])
 );
