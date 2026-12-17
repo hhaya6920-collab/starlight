@@ -5,7 +5,7 @@ tableOfContents:
   maxHeadingLevel: 4
 ---
 
-Starlight의 [`components`](/ko/reference/configuration#components) 구성 옵션에 대체 컴포넌트에 대한 경로를 제공하여 Starlight의 내장 컴포넌트를 재정의할 수 있습니다.
+Starlight의 [`components`](/ko/reference/configuration/#components) 구성 옵션에 대체 컴포넌트에 대한 경로를 제공하여 Starlight의 내장 컴포넌트를 재정의할 수 있습니다.
 이 페이지에는 재정의할 수 있는 모든 컴포넌트와 기본 구현에 대한 Github 링크가 나열되어 있습니다.
 
 [컴포넌트 재정의 가이드](/ko/guides/overriding-components/)에서 자세히 알아보세요.
@@ -50,17 +50,33 @@ Starlight는 사용자 정의 컴포넌트에 다음 속성들을 전달합니�
 
 언어가 제공되는 기본 경로입니다. 루트 로케일 슬러그의 경우 `undefined`입니다.
 
+#### `siteTitle`
+
+**타입:** `string`
+
+이 페이지의 로케일에 대한 사이트 제목입니다.
+
+#### `siteTitleHref`
+
+**타입:** `string`
+
+`/`처럼 홈페이지와 연결되는 사이트 제목 `href` 속성의 값입니다.
+다국어 사이트의 경우 `/en/` 또는 `/zh-cn/`과 같은 현재 로케일이 포함됩니다.
+
 #### `slug`
 
 **타입:** `string`
 
 콘텐츠 파일 이름에서 생성된 이 페이지의 슬러그입니다.
 
+이 속성은 더 이상 사용되지 않으며 향후 버전의 Starlight에서 제거될 예정입니다.
+[Starlight의 `docsLoader`](/ko/manual-setup/#콘텐츠-컬렉션-구성)를 사용하여 새 콘텐츠 레이어 API로 마이그레이션하고 대신 [`id`](#id) 속성을 사용하세요.
+
 #### `id`
 
 **타입:** `string`
 
-콘텐츠 파일 이름을 기반으로 하는 이 페이지의 고유 ID입니다.
+이 페이지의 슬러그 또는 [`legacy.collections`](https://docs.astro.build/ko/reference/legacy-flags/#collections) 플래그를 사용하는 경우 콘텐츠 파일명을 기준으로 한 이 페이지의 고유 ID입니다.
 
 #### `isFallback`
 
@@ -90,7 +106,7 @@ entry: {
 }
 ```
 
-[Astro 컬렉션 엔트리 타입](https://docs.astro.build/ko/reference/api-reference/#collection-entry-type) 참조에서 이 객체의 형태에 대해 자세히 알아보세요.
+[Astro 컬렉션 엔트리 타입](https://docs.astro.build/ko/reference/modules/astro-content/#collectionentry) 참조에서 이 객체의 형태에 대해 자세히 알아보세요.
 
 #### `sidebar`
 
@@ -135,12 +151,6 @@ Starlight의 구성 옵션을 준수하는 콘텐츠 목차 컴포넌트를 생�
 
 활성화된 경우 이 페이지를 편집할 수 있는 주소를 나타내기 위해 `URL` 객체가 사용됩니다.
 
-#### `labels`
-
-**타입:** `Record<string, string>`
-
-현재 페이지에서 사용하는 현지화된 UI 문자열을 포함하는 객체입니다. 사용 가능한 모든 키 목록은 [“Starlight UI 번역”](/ko/guides/i18n/#starlight-ui-번역) 가이드를 참조하세요.
-
 ---
 
 ## 컴포넌트
@@ -158,7 +168,7 @@ Starlight의 구성 옵션을 준수하는 콘텐츠 목차 컴포넌트를 생�
 `<title>`, `<meta charset="utf-8">`를 포함하여 중요한 태그들이 포함합니다.
 
 최후의 수단으로 이 컴포넌트를 재정의합니다.
-가능하면 Starlight 구성의 [`head`](/ko/reference/configuration#head) 옵션을 사용하는 것이 좋습니다.
+가능하면 Starlight 구성의 [`head`](/ko/reference/configuration/#head) 옵션을 사용하는 것이 좋습니다.
 
 #### `ThemeProvider`
 
@@ -187,7 +197,8 @@ Starlight의 구성 옵션을 준수하는 콘텐츠 목차 컴포넌트를 생�
 
 #### `PageFrame`
 
-**기본 컴포넌트:** [`PageFrame.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/PageFrame.astro)
+**기본 컴포넌트:** [`PageFrame.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/PageFrame.astro)  
+**명명된 슬롯:** `header`, `sidebar`
 
 대부분의 페이지 콘텐츠를 감싸는 레이아웃 컴포넌트입니다.
 기본적으로 header-sidebar-main 레이아웃을 설정하고 슬롯으로 명명된 `header`와 `sidebar` 및 메인 콘텐츠에 대한 기본 슬롯을 포함합니다.
@@ -201,7 +212,8 @@ Starlight의 구성 옵션을 준수하는 콘텐츠 목차 컴포넌트를 생�
 
 #### `TwoColumnContent`
 
-**기본 컴포넌트:** [`TwoColumnContent.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/TwoColumnContent.astro)
+**기본 컴포넌트:** [`TwoColumnContent.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/TwoColumnContent.astro)  
+**명명된 슬롯:** `right-sidebar`
 
 메인 콘텐츠 열과 오른쪽 사이드바 (목차)를 감싸는 레이아웃 컴포넌트입니다.
 기본적으로 작은 뷰포트에서 하나의 열로 이루어진 레이아웃과 큰 뷰포트에서 두 개의 열로 이루어진 레이아웃 간 전환을 처리합니다.
@@ -217,7 +229,7 @@ Starlight의 상단 탐색 바를 렌더링하는 컴포넌트입니다.
 **기본 컴포넌트:** [`Header.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/Header.astro)
 
 Header 컴포넌트는 모든 페이지 상단에 표시됩니다.
-기본적으로 [`<SiteTitle />`](#sitetitle), [`<Search />`](#search), [`<SocialIcons />`](#socialicons), [`<ThemeSelect />`](#themeselect), 와 [`<LanguageSelect />`](#languageselect)를 표시합니다.
+기본적으로 [`<SiteTitle />`](#sitetitle-1), [`<Search />`](#search), [`<SocialIcons />`](#socialicons), [`<ThemeSelect />`](#themeselect), 와 [`<LanguageSelect />`](#languageselect)를 표시합니다.
 
 #### `SiteTitle`
 
@@ -241,7 +253,7 @@ Starlight의 검색 UI를 렌더링하기 위해 사용되는 컴포넌트입니
 **기본 컴포넌트:** [`SocialIcons.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/SocialIcons.astro)
 
 사이트 헤더에 렌더링되며 소셜 아이콘 링크를 포함하는 컴포넌트입니다.
-기본적으로 아이콘과 링크를 렌더링하기 위해 Starlight 구성에서 [`social`](/ko/reference/configuration#social) 옵션을 사용합니다.
+기본적으로 아이콘과 링크를 렌더링하기 위해 Starlight 구성에서 [`social`](/ko/reference/configuration/#social) 옵션을 사용합니다.
 
 #### `ThemeSelect`
 
@@ -314,7 +326,7 @@ Starlight의 페이지 사이드바는 현재 페이지의 하위 제목을 간�
 **기본 컴포넌트:** [`Banner.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/Banner.astro)
 
 각 페이지 상단에 렌더링되는 배너 컴포넌트입니다.
-기본적으로 페이지의 [`banner`](/ko/reference/frontmatter#banner) 프론트매터 속성을 사용하여 렌더링 여부를 결정합니다.
+기본적으로 페이지의 [`banner`](/ko/reference/frontmatter/#banner) 프론트매터 속성을 사용하여 렌더링 여부를 결정합니다.
 
 #### `ContentPanel`
 
@@ -329,6 +341,12 @@ Starlight의 페이지 사이드바는 현재 페이지의 하위 제목을 간�
 현재 페이지의 `<h1>` 요소를 포함하는 컴포넌트입니다.
 기본 구현과 같이 `<h1>` 요소에 `id="_top"`을 설정해야 합니다.
 
+#### `DraftContentNotice`
+
+**기본 컴포넌트:** [`DraftContentNotice.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/DraftContentNotice.astro)
+
+현재 페이지가 초안으로 표시되면 개발 중에 사용자에게 표시되는 알림입니다.
+
 #### `FallbackContentNotice`
 
 **기본 컴포넌트:** [`FallbackContentNotice.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/FallbackContentNotice.astro)
@@ -340,7 +358,7 @@ Starlight의 페이지 사이드바는 현재 페이지의 하위 제목을 간�
 
 **기본 컴포넌트:** [`Hero.astro`](https://github.com/withastro/starlight/blob/main/packages/starlight/components/Hero.astro)
 
-프론트매터에서 [`hero`](/ko/reference/frontmatter#hero)를 설정했을 때, 페이지 상단에 렌더링되는 컴포넌트입니다.
+프론트매터에서 [`hero`](/ko/reference/frontmatter/#hero)를 설정했을 때, 페이지 상단에 렌더링되는 컴포넌트입니다.
 기본적으로 큰 제목, 태그라인, 클릭 유도 문구 링크와 선택적 이미지를 표시합니다.
 
 #### `MarkdownContent`

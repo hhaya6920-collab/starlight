@@ -1,11 +1,9 @@
 ---
 title: साइट खोज
 description: Starlight की अंतर्निहित साइट खोज सुविधाओं और उन्हें अनुकूलित करने के तरीके के बारे में जानें।
-sidebar:
-  badge: नया
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
 
 डिफ़ॉल्ट रूप से, Starlight साइटों में [Pagefind](https://pagefind.app/) द्वारा संचालित पूर्ण-पाठ खोज शामिल होती है, जो स्थिर साइटों के लिए एक तेज़ और कम बैंडविड्थ वाला खोज उपकरण है।
 
@@ -49,6 +47,8 @@ title: आंशिक रूप से अनुक्रमित पेज
 ### Algolia DocSearch
 
 यदि आपके पास [Algolia’s DocSearch program](https://docsearch.algolia.com/) की पहुंच है और आप Pagefind के बजाय इसका उपयोग करना चाहते हैं, तो आप आधिकारिक Starlight DocSearch प्लगइन का उपयोग कर सकते हैं।
+
+<Steps>
 
 1. `@astrojs/starlight-docsearch` इंस्टॉल करें:
 
@@ -104,12 +104,16 @@ title: आंशिक रूप से अनुक्रमित पेज
    });
    ```
 
+</Steps>
+
 इस अद्यतन कॉन्फ़िगरेशन के साथ, आपकी साइट पर खोज बार अब डिफ़ॉल्ट खोज मोडल के बजाय एक अल्गोलिया मोडल खोलेगा।
 
 #### DocSearch UI का अनुवाद कैसे करे
 
 DocSearch डिफ़ॉल्ट रूप से केवल अंग्रेज़ी UI स्ट्रिंग्स प्रदान करता है।
 Starlight की अंतर्निहित [अंतर्राष्ट्रीयकरण प्रणाली](/hi/guides/i18n/#starlight-के-ui-का-अनुवाद-करें) का उपयोग करके अपनी भाषा के लिए मोडल UI का अनुवाद जोड़ें।
+
+<Steps>
 
 1. `src/content/config.ts` में DocSearch schema के साथ Starlight की `i18n` सामग्री संग्रह परिभाषा का विस्तार करें:
 
@@ -138,6 +142,7 @@ Starlight की अंतर्निहित [अंतर्राष्ट�
    	"docsearch.searchBox.resetButtonAriaLabel": "Clear the query",
    	"docsearch.searchBox.cancelButtonText": "Cancel",
    	"docsearch.searchBox.cancelButtonAriaLabel": "Cancel",
+   	"docsearch.searchBox.searchInputLabel": "Search",
 
    	"docsearch.startScreen.recentSearchesTitle": "Recent",
    	"docsearch.startScreen.noRecentSearchesText": "No recent searches",
@@ -164,3 +169,5 @@ Starlight की अंतर्निहित [अंतर्राष्ट�
    	"docsearch.noResultsScreen.reportMissingResultsLinkText": "Let us know."
    }
    ```
+
+</Steps>

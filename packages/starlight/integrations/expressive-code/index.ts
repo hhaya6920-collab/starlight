@@ -1,13 +1,14 @@
 import {
 	astroExpressiveCode,
 	type AstroExpressiveCodeOptions,
-	addClassName,
 	type CustomConfigPreprocessors,
 } from 'astro-expressive-code';
+import { addClassName } from 'astro-expressive-code/hast';
 import type { AstroIntegration } from 'astro';
 import type { StarlightConfig } from '../../types';
 import type { createTranslationSystemFromFs } from '../../utils/translations-fs';
 import { pathToLocale } from '../shared/pathToLocale';
+import { slugToLocale } from '../shared/slugToLocale';
 import {
 	applyStarlightUiThemeColors,
 	preprocessThemes,
@@ -77,7 +78,6 @@ export function getStarlightEcConfigPreprocessor({
 	return (input): AstroExpressiveCodeOptions => {
 		const astroConfig = input.astroConfig;
 		const ecConfig = input.ecConfig as StarlightExpressiveCodeOptions;
-		const { locales } = starlightConfig;
 
 		const {
 			themes: themesInput,
@@ -111,7 +111,7 @@ export function getStarlightEcConfigPreprocessor({
 		});
 
 		// Add Expressive Code UI translations (if any) for all defined locales
-		if (useTranslations) addTranslations(locales, useTranslations);
+		if (useTranslations) addTranslations(starlightConfig, useTranslations);
 
 		return {
 			themes,
@@ -124,6 +124,7 @@ export function getStarlightEcConfigPreprocessor({
 				}
 				return theme;
 			},
+			defaultLocale: starlightConfig.defaultLocale?.lang ?? starlightConfig.defaultLocale?.locale,
 			themeCssSelector: (theme, { styleVariants }) => {
 				// If one dark and one light theme are available, and the user has not disabled it,
 				// generate theme CSS selectors compatible with Starlight's dark mode switch
@@ -152,7 +153,10 @@ export function getStarlightEcConfigPreprocessor({
 				},
 				...otherStyleOverrides,
 			},
-			getBlockLocale: ({ file }) => pathToLocale(file.path, { starlightConfig, astroConfig }),
+			getBlockLocale: ({ file }) =>
+				file.url
+					? slugToLocale(file.url.pathname.slice(1), starlightConfig)
+					: pathToLocale(file.path, { starlightConfig, astroConfig }),
 			plugins,
 			...rest,
 		};
@@ -163,7 +167,40 @@ export const starlightExpressiveCode = ({
 	starlightConfig,
 	useTranslations,
 }: StarlightEcIntegrationOptions): AstroIntegration[] => {
-	if (starlightConfig.expressiveCode === false) return [];
+	// If Expressive Code is disabled, add a shim to prevent build errors and provide
+	// a helpful error message in case the user tries to use the `<Code>` component
+	if (starlightConfig.expressiveCode === false) {
+		const modules: Record<string, string> = {
+			'virtual:astro-expressive-code/api': 'export default {}',
+			'virtual:astro-expressive-code/config': 'export default {}',
+			'virtual:astro-expressive-code/preprocess-config': `throw new Error("Starlight's
+				Code component requires Expressive Code, which is disabled in your Starlight config.
+				Please remove \`expressiveCode: false\` from your config or import Astro's built-in
+				Code component from 'astro:components' instead.")`.replace(/\s+/g, ' '),
+		};
+
+		return [
+			{
+				name: 'astro-expressive-code-shim',
+				hooks: {
+					'astro:config:setup': ({ updateConfig }) => {
+						updateConfig({
+							vite: {
+								plugins: [
+									{
+										name: 'vite-plugin-astro-expressive-code-shim',
+										enforce: 'post',
+										resolveId: (id) => (id in modules ? `\0${id}` : undefined),
+										load: (id) => (id?.[0] === '\0' ? modules[id.slice(1)] : undefined),
+									},
+								],
+							},
+						});
+					},
+				},
+			},
+		];
+	}
 
 	const configArgs =
 		typeof starlightConfig.expressiveCode === 'object'

@@ -3,11 +3,15 @@ title: CSS & 样式
 description: 了解如何使用自定义 CSS 设置你的 Starlight 网站的样式或与 Tailwind CSS 集成。
 ---
 
+import { Tabs, TabItem, Steps } from '@astrojs/starlight/components';
+
 你可以使用自定义 CSS 设置你的 Starlight 网站的样式或者使用 Starlight Tailwind 插件。
 
 ## 自定义 CSS 样式
 
 通过提供额外的 CSS 文件来修改或扩展 Starlight 的默认样式，从而自定义应用于 Starlight 网站的样式。
+
+<Steps>
 
 1. 在 `src/` 目录下添加一个 CSS 文件。
    例如，你可以设置一个更宽的默认列宽和更大的页面标题文本大小：
@@ -40,6 +44,8 @@ description: 了解如何使用自定义 CSS 设置你的 Starlight 网站的样
    });
    ```
 
+</Steps>
+
 你可以在[ GitHub 上的 `props.css` 文件](https://github.com/withastro/starlight/blob/main/packages/starlight/style/props.css) 中查看 Starlight 使用的所有 CSS 自定义属性，你可以设置这些属性来自定义你的网站。
 
 ## Tailwind CSS
@@ -55,11 +61,9 @@ Starlight Tailwind 插件应用了以下配置：
 
 ### 使用 Tailwind 创建新项目
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
-
 使用 `create astro` 创建一个预配置了 Tailwind CSS 的新 Starlight 项目：
 
-<Tabs>
+<Tabs syncKey="pkg">
 <TabItem label="npm">
 
 ```sh
@@ -87,9 +91,11 @@ yarn create astro --template starlight/tailwind
 
 如果你已经有了一个 Starlight 网站，并且想要添加 Tailwind CSS，请按照以下步骤操作。
 
+<Steps>
+
 1. 将 Astro 的 Tailwind 集成添加到项目中：
 
-   <Tabs>
+   <Tabs syncKey="pkg">
 
    <TabItem label="npm">
 
@@ -119,7 +125,7 @@ yarn create astro --template starlight/tailwind
 
 2. 安装 Starlight Tailwind 插件：
 
-   <Tabs>
+   <Tabs syncKey="pkg">
 
    <TabItem label="npm">
 
@@ -194,6 +200,8 @@ yarn create astro --template starlight/tailwind
    };
    ```
 
+</Steps>
+
 ### 使用 Tailwind 设置 Starlight 的样式
 
 Starlight 将使用你的 [Tailwind 主题配置](https://tailwindcss.com/docs/theme)中的值来设置其 UI。
@@ -242,6 +250,8 @@ Starlight 的颜色主题可以通过覆盖其默认的自定义属性来控制�
 
 使用下面的滑块来修改 Starlight 的强调色和灰色调色板。暗色和亮色的预览区域将显示结果颜色，整个页面也会更新以预览你的更改。
 
+使用“对比度级别”选项来指定要满足的 Web 内容无障碍功能指南的[颜色对比度标准](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Understanding_WCAG/Perceivable/Color_contrast)。
+
 当你对你的更改满意时，复制下面的 CSS 或 Tailwind 代码并在你的项目中使用。
 
 import ThemeDesigner from '~/components/theme-designer.astro';
@@ -257,11 +267,14 @@ import ThemeDesigner from '~/components/theme-designer.astro';
 			default: '默认',
 			random: '随机',
 		},
+		contrast: {
+			label: '对比度级别',
+		},
 		editor: {
-			accentColor: 'Accent',
-			grayColor: 'Gray',
-			hue: '颜色',
-			chroma: '色度',
+			accentColor: '强调色',
+			grayColor: '灰色',
+			hue: '色调',
+			chroma: '饱和度',
 			pickColor: '选择颜色',
 		},
 		preview: {
